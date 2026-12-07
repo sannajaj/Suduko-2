@@ -1,62 +1,66 @@
-import { findConflicts, generateBoard, SIZE } from './board';
+import { boxSize, findConflicts, generateBoard, SIZES } from './board';
 
-describe('generateBoard', () => {
-  it('creates a 4x4 grid with values 1-4 or null', () => {
-    const board = generateBoard();
-    expect(board.length).toBe(SIZE);
-    for (const row of board) {
-      expect(row.length).toBe(SIZE);
-      for (const v of row) {
-        expect(v === null || (v >= 1 && v <= 4)).toBe(true);
-      }
-    }
-  });
+const empty = (size: number) => Array.from({ length: size }, () => Array<number | null>(size).fill(null));
 
-  it('never repeats a value in a row, column or 2x2 box', () => {
-    for (let n = 0; n < 200; n++) {
-      const board = generateBoard();
-      const groups: (number | null)[][] = [];
-      for (let i = 0; i < SIZE; i++) {
-        groups.push(board[i], board.map((r) => r[i]));
-      }
-      for (let br = 0; br < SIZE; br += 2) {
-        for (let bc = 0; bc < SIZE; bc += 2) {
-          groups.push([board[br][bc], board[br][bc + 1], board[br + 1][bc], board[br + 1][bc + 1]]);
-        }
-      }
-      for (const group of groups) {
-        const values = group.filter((v) => v !== null);
-        expect(new Set(values).size).toBe(values.length);
-      }
-    }
-  });
-
-  it('gives at least one clue', () => {
-    expect(generateBoard().flat().some((v) => v !== null)).toBe(true);
+describe('boxSize', () => {
+  it('only splits boards whose size is a perfect square', () => {
+    expect(boxSize(2)).toBe(0);
+    expect(boxSize(3)).toBe(0);
+    expect(boxSize(4)).toBe(2);
   });
 });
 
-describe('findConflicts', () => {
-  const empty = () => Array.from({ length: SIZE }, () => Array<number | null>(SIZE).fill(null));
+describe('generateBoard', () => {
+  for (const size of SIZES) {
+    describe(`${size}x${size}`, () => {
+      it('creates a grid with values 1..size or null', () => {
+        const board = generateBoard(size);
+        expect(board.length).toBe(size);
+        for (const row of board) {
+          expect(row.length).toBe(size);
+          for (const v of row) {
+            expect(v === null || (v >= 1 && v <= size)).toBe(true);
+          }
+        }
+      });
 
+      it('never produces conflicting clues and always gives at least one clue', () => {
+        for (let n = 0; n < 200; n++) {
+          const board = generateBoard(size);
+          expect(findConflicts(board).size).toBe(0);
+          expect(board.flat().some((v) => v !== null)).toBe(true);
+        }
+      });
+    });
+  }
+});
+
+describe('findConflicts', () => {
   it('finds nothing on an empty board', () => {
-    expect(findConflicts(empty()).size).toBe(0);
+    expect(findConflicts(empty(4)).size).toBe(0);
   });
 
   it('flags repeats in a row, column and box', () => {
-    const row = empty();
+    const row = empty(4);
     row[0][0] = 1;
     row[0][3] = 1;
     expect([...findConflicts(row)].sort()).toEqual(['0,0', '0,3']);
 
-    const col = empty();
+    const col = empty(4);
     col[0][0] = 2;
     col[3][0] = 2;
     expect([...findConflicts(col)].sort()).toEqual(['0,0', '3,0']);
 
-    const box = empty();
+    const box = empty(4);
     box[0][0] = 3;
     box[1][1] = 3;
     expect([...findConflicts(box)].sort()).toEqual(['0,0', '1,1']);
+  });
+
+  it('does not use boxes on boards without them', () => {
+    const board = empty(3);
+    board[0][0] = 1;
+    board[1][1] = 1;
+    expect(findConflicts(board).size).toBe(0);
   });
 });

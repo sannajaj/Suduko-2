@@ -8,8 +8,8 @@ main {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, 5rem);
-  grid-template-rows: repeat(4, 5rem);
+  grid-template-columns: repeat(var(--size), 5rem);
+  grid-template-rows: repeat(var(--size), 5rem);
   border: 3px solid #000;
 }
 
@@ -73,4 +73,15 @@ button {
 .buttons {
   display: flex;
   gap: 0.75rem;
+}
+
+.size {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.size select {
+  font-size: 1rem;
+  padding: 0.3rem;
 }

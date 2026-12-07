@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { findConflicts, generateBoard, SIZE } from './sudoku/board';
+import { boxSize, findConflicts, generateBoard, SIZES } from './sudoku/board';
 
 interface Cell {
   value: number | null;
   given: boolean;
 }
 
-function newCells(): Cell[][] {
-  return generateBoard().map((row) => row.map((value) => ({ value, given: value !== null })));
+function newCells(size: number): Cell[][] {
+  return generateBoard(size).map((row) => row.map((value) => ({ value, given: value !== null })));
 }
 
 @Component({
@@ -17,7 +17,9 @@ function newCells(): Cell[][] {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly cells = signal(newCells());
+  protected readonly sizes = SIZES;
+  protected readonly size = signal<number>(4);
+  protected readonly cells = signal(newCells(4));
 
   private readonly values = computed(() => this.cells().map((row) => row.map((c) => c.value)));
   protected readonly conflicts = computed(() => findConflicts(this.values()));
@@ -26,7 +28,18 @@ export class App {
   );
 
   protected newPuzzle(): void {
-    this.cells.set(newCells());
+    this.cells.set(newCells(this.size()));
+  }
+
+  protected setSize(event: Event): void {
+    this.size.set(Number((event.target as HTMLSelectElement).value));
+    this.newPuzzle();
+  }
+
+  /** True if a thick line should be drawn after this row/column index. */
+  protected boxEdge(index: number): boolean {
+    const box = boxSize(this.size());
+    return box > 0 && (index + 1) % box === 0 && index < this.size() - 1;
   }
 
   protected clearEntries(): void {
@@ -38,7 +51,7 @@ export class App {
   protected onInput(event: Event, row: number, column: number): void {
     const input = event.target as HTMLInputElement;
     const typed = Number(input.value.slice(-1));
-    const value = typed >= 1 && typed <= SIZE ? typed : null;
+    const value = typed >= 1 && typed <= this.size() ? typed : null;
     input.value = value === null ? '' : String(value);
     this.cells.update((grid) =>
       grid.map((r, ri) =>

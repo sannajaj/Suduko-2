@@ -25,6 +25,19 @@ describe('App', () => {
     expect(el.querySelectorAll('.cell').length).toBe(16);
   });
 
+  it('changes the grid when another size is chosen', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const select = el.querySelector<HTMLSelectElement>('select')!;
+    for (const size of [2, 3, 4]) {
+      select.value = String(size);
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(el.querySelectorAll('.cell').length).toBe(size * size);
+    }
+  });
+
   it('lets the player fill in empty squares and flags repeats', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

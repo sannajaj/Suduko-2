@@ -14,6 +14,7 @@
     class="grid"
     role="grid"
     [style.--size]="size()"
+    [style.--max-cell]="maxCell() + 'rem'"
     [attr.aria-label]="size() + 'x' + size() + ' sudoku board'"
   >
     @for (row of cells(); track $index; let r = $index) {
@@ -32,11 +33,12 @@
             <input
               type="text"
               inputmode="numeric"
-              maxlength="2"
+              [attr.maxlength]="maxLength()"
               autocomplete="off"
               [value]="cell.value ?? ''"
               [attr.aria-label]="'Row ' + (r + 1) + ', column ' + (c + 1)"
               (input)="onInput($event, r, c)"
+              (focus)="selectAll($event)"
             />
           }
         </div>
@@ -50,7 +52,7 @@
     } @else if (conflicts().size > 0) {
       Some numbers repeat in a row, column or box.
     } @else {
-      Fill every square with 1–{{ size() }}. No repeats in a row, column{{ size() === 4 ? ' or 2x2 box' : '' }}.
+      Fill every square with 1–{{ size() }}. No repeats in a row, column or {{ box() }}x{{ box() }} box.
     }
   </p>
 

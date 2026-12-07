@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { boxSize, findConflicts, generateBoard, SIZES } from './sudoku/board';
+import { boxSize, findConflicts, generatePuzzle, SIZES } from './sudoku/board';
 
 interface Cell {
   value: number | null;
@@ -7,7 +7,7 @@ interface Cell {
 }
 
 function newCells(size: number): Cell[][] {
-  return generateBoard(size).map((row) => row.map((value) => ({ value, given: value !== null })));
+  return generatePuzzle(size).puzzle.map((row) => row.map((value) => ({ value, given: value !== null })));
 }
 
 @Component({
@@ -36,10 +36,15 @@ export class App {
     this.newPuzzle();
   }
 
+  protected readonly box = computed(() => boxSize(this.size()));
+  protected readonly maxLength = computed(() => String(this.size()).length);
+
+  /** Largest square size in rem, so bigger boards get smaller squares. */
+  protected readonly maxCell = computed(() => ({ 4: 5, 9: 3.4, 16: 2.3 })[this.size()] ?? 3);
+
   /** True if a thick line should be drawn after this row/column index. */
   protected boxEdge(index: number): boolean {
-    const box = boxSize(this.size());
-    return box > 0 && (index + 1) % box === 0 && index < this.size() - 1;
+    return (index + 1) % this.box() === 0 && index < this.size() - 1;
   }
 
   protected clearEntries(): void {
@@ -50,14 +55,23 @@ export class App {
 
   protected onInput(event: Event, row: number, column: number): void {
     const input = event.target as HTMLInputElement;
-    const typed = Number(input.value.slice(-1));
-    const value = typed >= 1 && typed <= this.size() ? typed : null;
+    const max = this.size();
+    const inRange = (n: number) => Number.isInteger(n) && n >= 1 && n <= max;
+    // Accept what is typed, or else just the last character (so "1" + "7" becomes "7" on a 16x16).
+    const whole = Number(input.value);
+    const last = Number(input.value.slice(-1));
+    const value = inRange(whole) ? whole : inRange(last) ? last : null;
     input.value = value === null ? '' : String(value);
     this.cells.update((grid) =>
       grid.map((r, ri) =>
         r.map((c, ci) => (ri === row && ci === column ? { ...c, value } : c)),
       ),
     );
+  }
+
+  /** Select the content on focus so a new number replaces the old one. */
+  protected selectAll(event: Event): void {
+    (event.target as HTMLInputElement).select();
   }
 
   protected isConflict(row: number, column: number): boolean {

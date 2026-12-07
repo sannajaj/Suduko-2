@@ -6,7 +6,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
   });
 
-  it('renders a 4x4 grid', async () => {
+  it('renders a 4x4 grid by default', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -30,7 +30,7 @@ describe('App', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const select = el.querySelector<HTMLSelectElement>('select')!;
-    for (const size of [2, 3, 4]) {
+    for (const size of [9, 16, 4]) {
       select.value = String(size);
       select.dispatchEvent(new Event('change'));
       await fixture.whenStable();

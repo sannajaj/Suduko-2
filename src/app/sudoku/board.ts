@@ -1,91 +1,68 @@
-export const SIZES = [2, 3, 4] as const;
-export type Size = (typeof SIZES)[number];
+/** Board sizes (squares per side). Each is a perfect square, so it splits into boxes. */
+export const SIZES = [4, 9, 16] as const;
 
-/**
- * Side of the inner boxes, or 0 if the board has none.
- * Only sizes that are perfect squares (4 -> 2x2 boxes) can be split into boxes.
- */
+/** Side of the inner boxes: 2 for 4x4, 3 for 9x9, 4 for 16x16. */
 export function boxSize(size: number): number {
-  const root = Math.sqrt(size);
-  return Number.isInteger(root) && root > 1 ? root : 0;
+  return Math.round(Math.sqrt(size));
+}
+
+/** Share of squares that are given as clues, per board size. */
+const CLUE_FRACTION: Record<number, number> = { 4: 0.5, 9: 0.45, 16: 0.4 };
+
+export interface Puzzle {
+  /** The puzzle shown to the player; null is an empty square. */
+  puzzle: (number | null)[][];
+  /** A complete valid solution the puzzle was made from, so it is always solvable. */
+  solution: number[][];
 }
 
 /** True if two squares must hold different values: same row, column or box. */
 function sharesGroup(size: number, r1: number, c1: number, r2: number, c2: number): boolean {
   if (r1 === r2 || c1 === c2) return true;
   const box = boxSize(size);
-  return box > 0 && Math.floor(r1 / box) === Math.floor(r2 / box) && Math.floor(c1 / box) === Math.floor(c2 / box);
+  return Math.floor(r1 / box) === Math.floor(r2 / box) && Math.floor(c1 / box) === Math.floor(c2 / box);
 }
 
-/** Tracks which values (1..size) are still possible for one square. */
-class Square {
-  private possible: Set<number>;
-  generated = false;
-
-  constructor(private readonly size: number) {
-    this.possible = new Set(Array.from({ length: size }, (_, i) => i + 1));
+function shuffle<T>(items: T[], random: () => number): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
   }
-
-  hasAllPossibilities(): boolean {
-    return this.possible.size === this.size;
-  }
-
-  hasOnlyOnePossibility(): boolean {
-    return this.possible.size === 1;
-  }
-
-  setValue(value: number): void {
-    if (value < 1 || value > this.size) return;
-    this.possible = new Set([value]);
-    this.generated = true;
-  }
-
-  removePossibility(value: number): void {
-    if (!this.hasOnlyOnePossibility()) {
-      this.possible.delete(value);
-    }
-  }
-
-  /** The value shown to the player, or null if the square is empty. */
-  get shownValue(): number | null {
-    return this.generated && this.hasOnlyOnePossibility() ? [...this.possible][0] : null;
-  }
+  return result;
 }
 
 /**
- * Generates a random, solvable size x size puzzle.
- * Returns a grid where null means an empty square.
+ * Creates a complete valid board: a base pattern that satisfies every rule,
+ * then shuffled in ways that keep it valid (bands, rows within bands, stacks,
+ * columns within stacks and the digits themselves).
  */
-export function generateBoard(size: number, random: () => number = Math.random): (number | null)[][] {
-  const squares = Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => new Square(size)),
+export function createSolution(size: number, random: () => number = Math.random): number[][] {
+  const box = boxSize(size);
+  const order = () =>
+    shuffle(Array.from({ length: box }, (_, i) => i), random).flatMap((group) =>
+      shuffle(Array.from({ length: box }, (_, i) => i), random).map((i) => group * box + i),
+    );
+  const rows = order();
+  const columns = order();
+  const digits = shuffle(Array.from({ length: size }, (_, i) => i + 1), random);
+  return rows.map((r) =>
+    columns.map((c) => digits[(box * (r % box) + Math.floor(r / box) + c) % size]),
   );
-  const randomInt = (min: number, max: number) => Math.floor(random() * (max - min + 1)) + min;
+}
 
-  const isDone = () => squares.every((row) => row.every((s) => !s.hasAllPossibilities()));
-
-  const putNumber = (row: number, column: number, value: number) => {
-    squares[row][column].setValue(value);
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if ((r !== row || c !== column) && sharesGroup(size, row, column, r, c)) {
-          squares[r][c].removePossibility(value);
-        }
-      }
-    }
-  };
-
-  while (!isDone()) {
-    let row = randomInt(0, size - 1);
-    let column = randomInt(0, size - 1);
-    while (!squares[row][column].hasAllPossibilities()) {
-      row = randomInt(0, size - 1);
-      column = randomInt(0, size - 1);
-    }
-    putNumber(row, column, randomInt(1, size));
-  }
-
-  return squares.map((row) => row.map((s) => s.shownValue));
+/** Generates a random puzzle that is guaranteed to have a solution. */
+export function generatePuzzle(size: number, random: () => number = Math.random): Puzzle {
+  const solution = createSolution(size, random);
+  const positions = shuffle(
+    Array.from({ length: size * size }, (_, i) => i),
+    random,
+  );
+  const clues = new Set(positions.slice(0, Math.round(size * size * CLUE_FRACTION[size])));
+  const puzzle = solution.map((row, r) =>
+    row.map((value, c) => (clues.has(r * size + c) ? value : null)),
+  );
+  return { puzzle, solution };
 }
 
 /** Returns the "row,column" keys of all filled squares that repeat a value in their row, column or box. */

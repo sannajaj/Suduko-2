@@ -8,8 +8,9 @@ main {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(var(--size), 5rem);
-  grid-template-rows: repeat(var(--size), 5rem);
+  --cell: min(var(--max-cell), calc((100vw - 3rem) / var(--size)));
+  grid-template-columns: repeat(var(--size), var(--cell));
+  grid-template-rows: repeat(var(--size), var(--cell));
   border: 3px solid #000;
 }
 
@@ -17,7 +18,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.5rem;
+  font-size: calc(var(--cell) * 0.5);
   border: 1px solid #000;
 }
 
@@ -67,6 +68,7 @@ button {
 
 .status {
   min-height: 1.5em;
+  text-align: center;
   margin: 0;
 }
 

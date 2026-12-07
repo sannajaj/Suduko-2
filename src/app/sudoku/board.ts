@@ -76,3 +76,27 @@ export function generateBoard(random: () => number = Math.random): (number | nul
 
   return squares.map((row) => row.map((s) => s.shownValue));
 }
+
+/** Returns the "row,column" keys of all filled squares that repeat a value in their row, column or box. */
+export function findConflicts(values: (number | null)[][]): Set<string> {
+  const conflicts = new Set<string>();
+  const sameGroup = (r1: number, c1: number, r2: number, c2: number) =>
+    r1 === r2 ||
+    c1 === c2 ||
+    (Math.floor(r1 / BOX) === Math.floor(r2 / BOX) && Math.floor(c1 / BOX) === Math.floor(c2 / BOX));
+
+  for (let r1 = 0; r1 < SIZE; r1++) {
+    for (let c1 = 0; c1 < SIZE; c1++) {
+      const v = values[r1][c1];
+      if (v === null) continue;
+      for (let r2 = 0; r2 < SIZE; r2++) {
+        for (let c2 = 0; c2 < SIZE; c2++) {
+          if ((r1 !== r2 || c1 !== c2) && values[r2][c2] === v && sameGroup(r1, c1, r2, c2)) {
+            conflicts.add(`${r1},${c1}`);
+          }
+        }
+      }
+    }
+  }
+  return conflicts;
+}

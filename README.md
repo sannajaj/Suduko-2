@@ -1,6 +1,6 @@
 # Suduko
 
-En liten webbapp (Angular 22) som genererar slumpmässiga, lösbara 4x4-sudokubrädor. Porterad från Java/Swing-versionen i `sannajaj/Suduko`.
+En liten webbapp (Angular 22) där du löser slumpmässiga, lösbara 4x4-sudokun. Porterad från Java/Swing-versionen i `sannajaj/Suduko`. Givna siffror är låsta; fyll i de tomma rutorna med 1–4. Dubbletter markeras röda och appen säger till när pusslet är löst.
 
 ## Kom igång
 

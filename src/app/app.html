@@ -2,19 +2,46 @@
   <h1>Small Suduko</h1>
 
   <div class="grid" role="grid" aria-label="4x4 sudoku board">
-    @for (row of board(); track $index; let r = $index) {
-      @for (value of row; track $index; let c = $index) {
+    @for (row of cells(); track $index; let r = $index) {
+      @for (cell of row; track $index; let c = $index) {
         <div
           class="cell"
           role="gridcell"
           [class.box-right]="c === 1"
           [class.box-bottom]="r === 1"
+          [class.given]="cell.given"
+          [class.conflict]="isConflict(r, c)"
         >
-          {{ value }}
+          @if (cell.given) {
+            {{ cell.value }}
+          } @else {
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              autocomplete="off"
+              [value]="cell.value ?? ''"
+              [attr.aria-label]="'Row ' + (r + 1) + ', column ' + (c + 1)"
+              (input)="onInput($event, r, c)"
+            />
+          }
         </div>
       }
     }
   </div>
 
-  <button type="button" (click)="newPuzzle()">Create new puzzle</button>
+  <p class="status" role="status" aria-live="polite">
+    @if (solved()) {
+      🎉 Solved! Well done.
+    } @else if (conflicts().size > 0) {
+      Some numbers repeat in a row, column or box.
+    } @else {
+      Fill every square with 1–4. No repeats in a row, column or 2x2 box.
+    }
+  </p>
+
+  <div class="buttons">
+    <button type="button" (click)="clearEntries()">Clear my entries</button>
+    <button type="button" (click)="newPuzzle()">Create new puzzle</button>
+  </div>
 </main>

@@ -18,10 +18,28 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const before = (fixture.componentInstance as any).board();
-    el.querySelector('button')!.click();
+    const before = (fixture.componentInstance as any).cells();
+    el.querySelector<HTMLButtonElement>('.buttons button:last-child')!.click();
     await fixture.whenStable();
-    expect((fixture.componentInstance as any).board()).not.toBe(before);
+    expect((fixture.componentInstance as any).cells()).not.toBe(before);
     expect(el.querySelectorAll('.cell').length).toBe(16);
+  });
+
+  it('lets the player fill in empty squares and flags repeats', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const inputs = el.querySelectorAll<HTMLInputElement>('.cell input');
+    expect(inputs.length).toBe(16 - el.querySelectorAll('.cell.given').length);
+
+    const set = async (i: number, v: string) => {
+      inputs[i].value = v;
+      inputs[i].dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+    await set(0, '9');
+    expect(inputs[0].value).toBe('');
+    await set(0, '3');
+    expect(inputs[0].value).toBe('3');
   });
 });

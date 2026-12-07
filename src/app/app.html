@@ -1,0 +1,20 @@
+<main>
+  <h1>Small Suduko</h1>
+
+  <div class="grid" role="grid" aria-label="4x4 sudoku board">
+    @for (row of board(); track $index; let r = $index) {
+      @for (value of row; track $index; let c = $index) {
+        <div
+          class="cell"
+          role="gridcell"
+          [class.box-right]="c === 1"
+          [class.box-bottom]="r === 1"
+        >
+          {{ value }}
+        </div>
+      }
+    }
+  </div>
+
+  <button type="button" (click)="newPuzzle()">Create new puzzle</button>
+</main>

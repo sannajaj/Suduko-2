@@ -1,4 +1,5 @@
 import { boxSize, createSolution, findConflicts, generatePuzzle, SIZES } from './board';
+import { countSolutions } from './solver';
 
 describe('boxSize', () => {
   it('is the square root of the board size', () => {
@@ -19,8 +20,18 @@ for (const size of SIZES) {
       }
     });
 
+    it('creates puzzles with exactly one solution, matching the stored one', () => {
+      const runs = size === 16 ? 10 : 30;
+      for (let n = 0; n < runs; n++) {
+        const { puzzle, solution } = generatePuzzle(size);
+        expect(countSolutions(puzzle)).toBe(1);
+        const filled = puzzle.map((row, r) => row.map((v, c) => v ?? solution[r][c]));
+        expect(findConflicts(filled).size).toBe(0);
+      }
+    }, 30_000);
+
     it('creates puzzles that are a subset of a valid solution', () => {
-      for (let n = 0; n < 50; n++) {
+      for (let n = 0; n < (size === 16 ? 10 : 50); n++) {
         const { puzzle, solution } = generatePuzzle(size);
         let clues = 0;
         puzzle.forEach((row, r) =>
@@ -35,7 +46,7 @@ for (const size of SIZES) {
         expect(clues).toBeLessThan(size * size);
         expect(findConflicts(puzzle).size).toBe(0);
       }
-    });
+    }, 30_000);
   });
 }
 
@@ -61,5 +72,28 @@ describe('findConflicts', () => {
     box[0][0] = 3;
     box[1][1] = 3;
     expect([...findConflicts(box)].sort()).toEqual(['0,0', '1,1']);
+  });
+});
+
+describe('countSolutions', () => {
+  it('counts 1 for a puzzle with a single solution', () => {
+    const puzzle = [
+      [1, 2, 3, 4],
+      [3, 4, 1, 2],
+      [2, 1, 4, 3],
+      [4, 3, 2, null],
+    ];
+    expect(countSolutions(puzzle)).toBe(1);
+  });
+
+  it('counts more than 1 for an empty board', () => {
+    expect(countSolutions(Array.from({ length: 4 }, () => Array<number | null>(4).fill(null)))).toBe(2);
+  });
+
+  it('counts 0 for contradicting clues', () => {
+    const puzzle = Array.from({ length: 4 }, () => Array<number | null>(4).fill(null));
+    puzzle[0][0] = 1;
+    puzzle[0][1] = 1;
+    expect(countSolutions(puzzle)).toBe(0);
   });
 });

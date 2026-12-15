@@ -1,3 +1,5 @@
+import { countSolutions } from './solver';
+
 /** Board sizes (squares per side). Each is a perfect square, so it splits into boxes. */
 export const SIZES = [4, 9, 16] as const;
 
@@ -6,13 +8,13 @@ export function boxSize(size: number): number {
   return Math.round(Math.sqrt(size));
 }
 
-/** Share of squares that are given as clues, per board size. */
-const CLUE_FRACTION: Record<number, number> = { 4: 0.5, 9: 0.45, 16: 0.4 };
+/** Fewest clues we try to reach, per board size. Fewer clues = harder. */
+const TARGET_CLUES: Record<number, number> = { 4: 6, 9: 28, 16: 110 };
 
 export interface Puzzle {
   /** The puzzle shown to the player; null is an empty square. */
   puzzle: (number | null)[][];
-  /** A complete valid solution the puzzle was made from, so it is always solvable. */
+  /** The one and only solution of the puzzle. */
   solution: number[][];
 }
 
@@ -51,17 +53,30 @@ export function createSolution(size: number, random: () => number = Math.random)
   );
 }
 
-/** Generates a random puzzle that is guaranteed to have a solution. */
+/**
+ * Generates a random puzzle with exactly one solution.
+ * Starts from a complete board and removes squares one at a time, putting a square
+ * back whenever its removal would allow a second solution (or the check gives up).
+ */
 export function generatePuzzle(size: number, random: () => number = Math.random): Puzzle {
   const solution = createSolution(size, random);
+  const puzzle: (number | null)[][] = solution.map((row) => [...row]);
   const positions = shuffle(
     Array.from({ length: size * size }, (_, i) => i),
     random,
   );
-  const clues = new Set(positions.slice(0, Math.round(size * size * CLUE_FRACTION[size])));
-  const puzzle = solution.map((row, r) =>
-    row.map((value, c) => (clues.has(r * size + c) ? value : null)),
-  );
+  let clues = size * size;
+  for (const position of positions) {
+    if (clues <= TARGET_CLUES[size]) break;
+    const r = Math.floor(position / size);
+    const c = position % size;
+    puzzle[r][c] = null;
+    if (countSolutions(puzzle) === 1) {
+      clues--;
+    } else {
+      puzzle[r][c] = solution[r][c];
+    }
+  }
   return { puzzle, solution };
 }
 

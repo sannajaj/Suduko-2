@@ -15,5 +15,5 @@ npm run build  # produktionsbygge i dist/
 
 - `src/app/sudoku/board.ts` – generatorlogiken (motsvarar `Board`/`Square` i Java-versionen).
 
-Regler: ingen siffra får upprepas i en rad, kolumn eller ruta (2x2 på 4x4, 3x3 på 9x9, 4x4 på 16x16). Pussel skapas från en fullständig lösning där en del siffror tas bort, så de går alltid att lösa. De har inte nödvändigtvis bara en lösning; appen godkänner vilken giltig lösning som helst.
+Regler: ingen siffra får upprepas i en rad, kolumn eller ruta (2x2 på 4x4, 3x3 på 9x9, 4x4 på 16x16). Pussel skapas från en fullständig lösning där siffror tas bort en och en, så länge pusslet fortfarande har exakt en lösning (kontrolleras med en solver i `src/app/sudoku/solver.ts`).
 - `src/app/app.ts` / `app.html` – komponenten med rutnät och knappen "Create new puzzle".

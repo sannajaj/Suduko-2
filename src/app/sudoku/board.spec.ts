@@ -97,3 +97,11 @@ describe('countSolutions', () => {
     expect(countSolutions(puzzle)).toBe(0);
   });
 });
+
+describe('difficulty', () => {
+  it('gives fewer clues on harder levels', () => {
+    const clues = (d: 'easy' | 'medium' | 'hard') =>
+      generatePuzzle(9, Math.random, d).puzzle.flat().filter((v) => v !== null).length;
+    expect(clues('easy')).toBeGreaterThan(clues('hard'));
+  });
+});

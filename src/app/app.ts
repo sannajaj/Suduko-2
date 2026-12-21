@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { boxSize, findConflicts, generatePuzzle, SIZES } from './sudoku/board';
+import { boxSize, DIFFICULTIES, Difficulty, findConflicts, generatePuzzle, SIZES } from './sudoku/board';
 
 interface Cell {
   value: number | null;
   given: boolean;
 }
 
-function newCells(size: number): Cell[][] {
-  return generatePuzzle(size).puzzle.map((row) => row.map((value) => ({ value, given: value !== null })));
+function newCells(size: number, difficulty: Difficulty): Cell[][] {
+  return generatePuzzle(size, Math.random, difficulty).puzzle.map((row) => row.map((value) => ({ value, given: value !== null })));
 }
 
 @Component({
@@ -19,7 +19,10 @@ function newCells(size: number): Cell[][] {
 export class App {
   protected readonly sizes = SIZES;
   protected readonly size = signal<number>(4);
-  protected readonly cells = signal(newCells(4));
+  protected readonly difficulties = DIFFICULTIES;
+  protected readonly labels: Record<Difficulty, string> = { easy: 'Lätt', medium: 'Medel', hard: 'Svår' };
+  protected readonly difficulty = signal<Difficulty>('medium');
+  protected readonly cells = signal(newCells(4, 'medium'));
 
   private readonly values = computed(() => this.cells().map((row) => row.map((c) => c.value)));
   protected readonly conflicts = computed(() => findConflicts(this.values()));
@@ -28,11 +31,16 @@ export class App {
   );
 
   protected newPuzzle(): void {
-    this.cells.set(newCells(this.size()));
+    this.cells.set(newCells(this.size(), this.difficulty()));
   }
 
   protected setSize(event: Event): void {
     this.size.set(Number((event.target as HTMLSelectElement).value));
+    this.newPuzzle();
+  }
+
+  protected setDifficulty(event: Event): void {
+    this.difficulty.set((event.target as HTMLSelectElement).value as Difficulty);
     this.newPuzzle();
   }
 

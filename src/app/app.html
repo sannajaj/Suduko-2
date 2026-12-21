@@ -10,6 +10,15 @@
     </select>
   </label>
 
+  <label class="size">
+    Difficulty
+    <select class="difficulty" (change)="setDifficulty($event)">
+      @for (d of difficulties; track d) {
+        <option [value]="d" [selected]="d === difficulty()">{{ labels[d] }}</option>
+      }
+    </select>
+  </label>
+
   <div
     class="grid"
     role="grid"

@@ -8,8 +8,16 @@ export function boxSize(size: number): number {
   return Math.round(Math.sqrt(size));
 }
 
-/** Fewest clues we try to reach, per board size. Fewer clues = harder. */
-const TARGET_CLUES: Record<number, number> = { 4: 6, 9: 28, 16: 110 };
+/** Difficulty levels. */
+export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+/** Fewest clues we try to reach, per board size and difficulty. Fewer clues = harder. */
+const TARGET_CLUES: Record<number, Record<Difficulty, number>> = {
+  4: { easy: 10, medium: 8, hard: 6 },
+  9: { easy: 40, medium: 32, hard: 26 },
+  16: { easy: 160, medium: 135, hard: 110 },
+};
 
 export interface Puzzle {
   /** The puzzle shown to the player; null is an empty square. */
@@ -58,7 +66,11 @@ export function createSolution(size: number, random: () => number = Math.random)
  * Starts from a complete board and removes squares one at a time, putting a square
  * back whenever its removal would allow a second solution (or the check gives up).
  */
-export function generatePuzzle(size: number, random: () => number = Math.random): Puzzle {
+export function generatePuzzle(
+  size: number,
+  random: () => number = Math.random,
+  difficulty: Difficulty = 'hard',
+): Puzzle {
   const solution = createSolution(size, random);
   const puzzle: (number | null)[][] = solution.map((row) => [...row]);
   const positions = shuffle(
@@ -67,7 +79,7 @@ export function generatePuzzle(size: number, random: () => number = Math.random)
   );
   let clues = size * size;
   for (const position of positions) {
-    if (clues <= TARGET_CLUES[size]) break;
+    if (clues <= TARGET_CLUES[size][difficulty]) break;
     const r = Math.floor(position / size);
     const c = position % size;
     puzzle[r][c] = null;

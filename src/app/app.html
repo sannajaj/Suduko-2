@@ -13,7 +13,21 @@
         [attr.aria-label]="l.name"
         (click)="setLang(l.code)"
       >
-        {{ l.flag }}
+        @if (l.code === 'sv') {
+          <svg viewBox="0 0 16 10" width="36" height="22" aria-hidden="true">
+            <rect width="16" height="10" fill="#006AA7" />
+            <rect x="5" width="2" height="10" fill="#FECC00" />
+            <rect y="4" width="16" height="2" fill="#FECC00" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 60 30" width="36" height="22" preserveAspectRatio="none" aria-hidden="true">
+            <rect width="60" height="30" fill="#012169" />
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2" />
+            <path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10" />
+            <path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6" />
+          </svg>
+        }
       </button>
     }
   </div>
@@ -56,13 +70,20 @@
           @if (cell.given) {
             {{ cell.value }}
           } @else {
+            @if (notesFor(cell).length > 0) {
+              <div class="notes" [style.--cols]="box()" aria-hidden="true">
+                @for (n of slots(); track n) {
+                  <span>{{ notesFor(cell).includes(n) ? n : '' }}</span>
+                }
+              </div>
+            }
             <input
               type="text"
               inputmode="numeric"
               [attr.maxlength]="maxLength()"
               autocomplete="off"
               [value]="cell.value ?? ''"
-              [attr.aria-label]="t().rowCol(r + 1, c + 1)"
+              [attr.aria-label]="t().rowCol(r + 1, c + 1) + notesText(cell)"
               (input)="onInput($event, r, c)"
               (focus)="selectAll($event)"
             />
@@ -77,12 +98,17 @@
       {{ t().solved }}
     } @else if (conflicts().size > 0) {
       {{ t().conflict }}
+    } @else if (notesMode()) {
+      {{ t().notesHint }}
     } @else {
       {{ t().hint(size(), box()) }}
     }
   </p>
 
   <div class="buttons">
+    <button type="button" class="notes-toggle" [class.active]="notesMode()" [attr.aria-pressed]="notesMode()" (click)="toggleNotesMode()">
+      ✏️ {{ t().notes }}
+    </button>
     <button type="button" (click)="clearEntries()">{{ t().clear }}</button>
     <button type="button" (click)="newPuzzle()">{{ t().newPuzzle }}</button>
   </div>

@@ -89,21 +89,59 @@ button {
 }
 
 .langs {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
   display: flex;
   gap: 0.5rem;
 }
 
 .flag {
-  font-size: 1.75rem;
-  line-height: 1;
-  padding: 0.3rem 0.5rem;
+  display: flex;
+  padding: 0.25rem;
   background: transparent;
   border: 2px solid transparent;
   border-radius: 6px;
-  opacity: 0.6;
+  opacity: 0.55;
+}
+
+.flag svg {
+  display: block;
+  border: 1px solid #ccc;
 }
 
 .flag.active {
   opacity: 1;
   border-color: #1a56db;
+}
+
+.cell {
+  position: relative;
+}
+
+.notes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  align-items: center;
+  justify-items: center;
+  font-size: calc(var(--cell) / (var(--cols) + 0.3));
+  line-height: 1;
+  color: #444;
+  pointer-events: none;
+}
+
+.cell input {
+  position: relative;
+}
+
+.notes-toggle.active {
+  background: #1a56db;
+  color: #fff;
+}
+
+.buttons {
+  flex-wrap: wrap;
+  justify-content: center;
 }

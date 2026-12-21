@@ -29,7 +29,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const select = el.querySelector<HTMLSelectElement>('select')!;
+    const select = el.querySelector<HTMLSelectElement>('select:not(.difficulty)')!;
     for (const size of [9, 16, 4]) {
       select.value = String(size);
       select.dispatchEvent(new Event('change'));

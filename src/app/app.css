@@ -114,3 +114,34 @@ button {
   opacity: 1;
   border-color: #1a56db;
 }
+
+.cell {
+  position: relative;
+}
+
+.notes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  align-items: center;
+  justify-items: center;
+  font-size: calc(var(--cell) / (var(--cols) + 0.3));
+  line-height: 1;
+  color: #444;
+  pointer-events: none;
+}
+
+.cell input {
+  position: relative;
+}
+
+.notes-toggle.active {
+  background: #1a56db;
+  color: #fff;
+}
+
+.buttons {
+  flex-wrap: wrap;
+  justify-content: center;
+}

@@ -19,6 +19,9 @@ export interface Texts {
   hint: (n: number, box: number) => string;
   clear: string;
   newPuzzle: string;
+  notes: string;
+  notesHint: string;
+  notesLabel: (nums: string) => string;
 }
 
 export const TEXTS: Record<Lang, Texts> = {
@@ -36,6 +39,9 @@ export const TEXTS: Record<Lang, Texts> = {
     hint: (n, b) => `Fyll varje ruta med 1–${n}. Inga upprepningar i en rad, kolumn eller ${b}x${b}-ruta.`,
     clear: 'Rensa mina svar',
     newPuzzle: 'Skapa nytt pussel',
+    notes: 'Anteckningar',
+    notesHint: 'Anteckningsläge: skriv en siffra för att lägga till eller ta bort den som möjlig i rutan.',
+    notesLabel: (nums) => `, anteckningar: ${nums}`,
   },
   en: {
     language: 'Language',
@@ -51,5 +57,8 @@ export const TEXTS: Record<Lang, Texts> = {
     hint: (n, b) => `Fill every square with 1–${n}. No repeats in a row, column or ${b}x${b} box.`,
     clear: 'Clear my entries',
     newPuzzle: 'Create new puzzle',
+    notes: 'Notes',
+    notesHint: 'Notes mode: type a number to add or remove it as a possibility in the square.',
+    notesLabel: (nums) => `, notes: ${nums}`,
   },
 };

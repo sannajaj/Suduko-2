@@ -5,10 +5,11 @@ import { boxSize, DIFFICULTIES, Difficulty, findConflicts, generatePuzzle, SIZES
 interface Cell {
   value: number | null;
   given: boolean;
+  notes: number[];
 }
 
 function newCells(size: number, difficulty: Difficulty): Cell[][] {
-  return generatePuzzle(size, Math.random, difficulty).puzzle.map((row) => row.map((value) => ({ value, given: value !== null })));
+  return generatePuzzle(size, Math.random, difficulty).puzzle.map((row) => row.map((value) => ({ value, given: value !== null, notes: [] })));
 }
 
 @Component({
@@ -30,6 +31,8 @@ export class App {
   });
   protected readonly difficulty = signal<Difficulty>('medium');
   protected readonly cells = signal(newCells(4, 'medium'));
+  protected readonly notesMode = signal(false);
+  private noteTimer: ReturnType<typeof setTimeout> | undefined;
 
   private readonly values = computed(() => this.cells().map((row) => row.map((c) => c.value)));
   protected readonly conflicts = computed(() => findConflicts(this.values()));
@@ -69,7 +72,31 @@ export class App {
 
   protected clearEntries(): void {
     this.cells.update((grid) =>
-      grid.map((row) => row.map((c) => (c.given ? c : { ...c, value: null }))),
+      grid.map((row) => row.map((c) => (c.given ? c : { ...c, value: null, notes: [] }))),
+    );
+  }
+
+  protected toggleNotesMode(): void {
+    this.notesMode.update((on) => !on);
+  }
+
+  protected notesFor(cell: Cell): number[] {
+    return cell.value === null ? cell.notes : [];
+  }
+
+  /** Short description of a cell's notes for screen readers. */
+  protected notesText(cell: Cell): string {
+    const notes = this.notesFor(cell);
+    return notes.length ? this.t().notesLabel(notes.join(' ')) : '';
+  }
+
+  protected slots(): number[] {
+    return Array.from({ length: this.size() }, (_, i) => i + 1);
+  }
+
+  private updateCell(row: number, column: number, change: (c: Cell) => Cell): void {
+    this.cells.update((grid) =>
+      grid.map((r, ri) => r.map((c, ci) => (ri === row && ci === column ? change(c) : c))),
     );
   }
 
@@ -81,12 +108,34 @@ export class App {
     const whole = Number(input.value);
     const last = Number(input.value.slice(-1));
     const value = inRange(whole) ? whole : inRange(last) ? last : null;
+
+    if (this.notesMode()) {
+      clearTimeout(this.noteTimer);
+      if (value === null) {
+        input.value = '';
+        return;
+      }
+      const commit = () => {
+        input.value = '';
+        this.updateCell(row, column, (c) => ({
+          ...c,
+          value: null,
+          notes: c.notes.includes(value)
+            ? c.notes.filter((n) => n !== value)
+            : [...c.notes, value].sort((a, b) => a - b),
+        }));
+      };
+      // On a 16x16 a "1" may be the start of 10–16, so wait briefly for a second digit.
+      if (value * 10 <= max && input.value === String(value)) {
+        this.noteTimer = setTimeout(commit, 600);
+      } else {
+        commit();
+      }
+      return;
+    }
+
     input.value = value === null ? '' : String(value);
-    this.cells.update((grid) =>
-      grid.map((r, ri) =>
-        r.map((c, ci) => (ri === row && ci === column ? { ...c, value } : c)),
-      ),
-    );
+    this.updateCell(row, column, (c) => ({ ...c, value, notes: [] }));
   }
 
   /** Select the content on focus so a new number replaces the old one. */

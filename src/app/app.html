@@ -70,13 +70,20 @@
           @if (cell.given) {
             {{ cell.value }}
           } @else {
+            @if (notesFor(cell).length > 0) {
+              <div class="notes" [style.--cols]="box()" aria-hidden="true">
+                @for (n of slots(); track n) {
+                  <span>{{ notesFor(cell).includes(n) ? n : '' }}</span>
+                }
+              </div>
+            }
             <input
               type="text"
               inputmode="numeric"
               [attr.maxlength]="maxLength()"
               autocomplete="off"
               [value]="cell.value ?? ''"
-              [attr.aria-label]="t().rowCol(r + 1, c + 1)"
+              [attr.aria-label]="t().rowCol(r + 1, c + 1) + notesText(cell)"
               (input)="onInput($event, r, c)"
               (focus)="selectAll($event)"
             />
@@ -91,12 +98,17 @@
       {{ t().solved }}
     } @else if (conflicts().size > 0) {
       {{ t().conflict }}
+    } @else if (notesMode()) {
+      {{ t().notesHint }}
     } @else {
       {{ t().hint(size(), box()) }}
     }
   </p>
 
   <div class="buttons">
+    <button type="button" class="notes-toggle" [class.active]="notesMode()" [attr.aria-pressed]="notesMode()" (click)="toggleNotesMode()">
+      ✏️ {{ t().notes }}
+    </button>
     <button type="button" (click)="clearEntries()">{{ t().clear }}</button>
     <button type="button" (click)="newPuzzle()">{{ t().newPuzzle }}</button>
   </div>

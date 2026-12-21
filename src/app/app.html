@@ -1,8 +1,25 @@
 <main>
   <h1>Small Suduko</h1>
 
+  <div class="langs" role="group" [attr.aria-label]="t().language">
+    @for (l of langs; track l.code) {
+      <button
+        type="button"
+        class="flag"
+        [class.active]="l.code === lang()"
+        [attr.aria-pressed]="l.code === lang()"
+        [attr.lang]="l.code"
+        [title]="l.name"
+        [attr.aria-label]="l.name"
+        (click)="setLang(l.code)"
+      >
+        {{ l.flag }}
+      </button>
+    }
+  </div>
+
   <label class="size">
-    Puzzle size
+    {{ t().size }}
     <select (change)="setSize($event)">
       @for (n of sizes; track n) {
         <option [value]="n" [selected]="n === size()">{{ n }}x{{ n }}</option>
@@ -11,10 +28,10 @@
   </label>
 
   <label class="size">
-    Difficulty
+    {{ t().difficulty }}
     <select class="difficulty" (change)="setDifficulty($event)">
       @for (d of difficulties; track d) {
-        <option [value]="d" [selected]="d === difficulty()">{{ labels[d] }}</option>
+        <option [value]="d" [selected]="d === difficulty()">{{ labels()[d] }}</option>
       }
     </select>
   </label>
@@ -24,7 +41,7 @@
     role="grid"
     [style.--size]="size()"
     [style.--max-cell]="maxCell() + 'rem'"
-    [attr.aria-label]="size() + 'x' + size() + ' sudoku board'"
+    [attr.aria-label]="t().boardLabel(size())"
   >
     @for (row of cells(); track $index; let r = $index) {
       @for (cell of row; track $index; let c = $index) {
@@ -45,7 +62,7 @@
               [attr.maxlength]="maxLength()"
               autocomplete="off"
               [value]="cell.value ?? ''"
-              [attr.aria-label]="'Row ' + (r + 1) + ', column ' + (c + 1)"
+              [attr.aria-label]="t().rowCol(r + 1, c + 1)"
               (input)="onInput($event, r, c)"
               (focus)="selectAll($event)"
             />
@@ -57,16 +74,16 @@
 
   <p class="status" role="status" aria-live="polite">
     @if (solved()) {
-      🎉 Solved! Well done.
+      {{ t().solved }}
     } @else if (conflicts().size > 0) {
-      Some numbers repeat in a row, column or box.
+      {{ t().conflict }}
     } @else {
-      Fill every square with 1–{{ size() }}. No repeats in a row, column or {{ box() }}x{{ box() }} box.
+      {{ t().hint(size(), box()) }}
     }
   </p>
 
   <div class="buttons">
-    <button type="button" (click)="clearEntries()">Clear my entries</button>
-    <button type="button" (click)="newPuzzle()">Create new puzzle</button>
+    <button type="button" (click)="clearEntries()">{{ t().clear }}</button>
+    <button type="button" (click)="newPuzzle()">{{ t().newPuzzle }}</button>
   </div>
 </main>

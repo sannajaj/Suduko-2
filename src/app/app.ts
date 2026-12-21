@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { LANGS, Lang, TEXTS } from './i18n';
 import { boxSize, DIFFICULTIES, Difficulty, findConflicts, generatePuzzle, SIZES } from './sudoku/board';
 
 interface Cell {
@@ -20,7 +21,13 @@ export class App {
   protected readonly sizes = SIZES;
   protected readonly size = signal<number>(4);
   protected readonly difficulties = DIFFICULTIES;
-  protected readonly labels: Record<Difficulty, string> = { easy: 'Lätt', medium: 'Medel', hard: 'Svår' };
+  protected readonly langs = LANGS;
+  protected readonly lang = signal<Lang>('sv');
+  protected readonly t = computed(() => TEXTS[this.lang()]);
+  protected readonly labels = computed<Record<Difficulty, string>>(() => {
+    const t = this.t();
+    return { easy: t.easy, medium: t.medium, hard: t.hard };
+  });
   protected readonly difficulty = signal<Difficulty>('medium');
   protected readonly cells = signal(newCells(4, 'medium'));
 
@@ -32,6 +39,11 @@ export class App {
 
   protected newPuzzle(): void {
     this.cells.set(newCells(this.size(), this.difficulty()));
+  }
+
+  protected setLang(lang: Lang): void {
+    this.lang.set(lang);
+    document.documentElement.lang = lang;
   }
 
   protected setSize(event: Event): void {

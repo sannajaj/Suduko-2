@@ -55,4 +55,18 @@ describe('App', () => {
     await set(0, '3');
     expect(inputs[0].value).toBe('3');
   });
+
+  it('switches language with the flag buttons', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const flags = el.querySelectorAll<HTMLButtonElement>('.flag');
+    expect(el.querySelector('.buttons button:last-child')?.textContent).toContain('Skapa nytt pussel');
+    flags[1].click();
+    await fixture.whenStable();
+    expect(el.querySelector('.buttons button:last-child')?.textContent).toContain('Create new puzzle');
+    flags[0].click();
+    await fixture.whenStable();
+    expect(el.querySelector('.buttons button:last-child')?.textContent).toContain('Skapa nytt pussel');
+  });
 });

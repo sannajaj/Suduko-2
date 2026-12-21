@@ -1,8 +1,8 @@
 export type Lang = 'sv' | 'en';
 
-export const LANGS: { code: Lang; flag: string; name: string }[] = [
-  { code: 'sv', flag: '🇸🇪', name: 'Svenska' },
-  { code: 'en', flag: '🇬🇧', name: 'English' },
+export const LANGS: { code: Lang; name: string }[] = [
+  { code: 'sv', name: 'Svenska' },
+  { code: 'en', name: 'English' },
 ];
 
 export interface Texts {

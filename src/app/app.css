@@ -89,18 +89,25 @@ button {
 }
 
 .langs {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
   display: flex;
   gap: 0.5rem;
 }
 
 .flag {
-  font-size: 1.75rem;
-  line-height: 1;
-  padding: 0.3rem 0.5rem;
+  display: flex;
+  padding: 0.25rem;
   background: transparent;
   border: 2px solid transparent;
   border-radius: 6px;
-  opacity: 0.6;
+  opacity: 0.55;
+}
+
+.flag svg {
+  display: block;
+  border: 1px solid #ccc;
 }
 
 .flag.active {
